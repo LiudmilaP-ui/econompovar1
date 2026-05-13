@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Эконом-Повар: 36 Проверенных Рецептов</title>
+    <style>
+        :root {
+            --primary: #ff4757;
+            --secondary: #2ed573;
+            --accent: #ffa502;
+            --bg-gradient: linear-gradient(135deg, #ff9f43 0%, #ff6b6b 100%);
+            --sidebar-bg: #ffffff;
+            --text: #2f3542;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+
+        body {
+            background: var(--bg-gradient);
+            display: flex; align-items: center; justify-content: center;
+            min-height: 100vh; padding: 20px;
+        }
+
+        .app-window {
+            width: 100%; max-width: 1100px; background: white;
+            display: flex; border-radius: 40px; overflow: hidden;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.25); height: 85vh;
+        }
+
+        .sidebar {
+            width: 35%; padding: 30px; background: var(--sidebar-bg);
+            border-right: 2px solid #ffeaa7; display: flex; flex-direction: column;
+            overflow-y: auto;
+        }
+
+        h1 { font-size: 1.8rem; color: var(--primary); margin-bottom: 20px; text-align: center; text-transform: uppercase; letter-spacing: 1px; }
+
+        .control-group { margin-bottom: 20px; }
+        label { display: block; font-weight: 800; margin-bottom: 8px; font-size: 0.75rem; color: #57606f; text-transform: uppercase; }
+
+        .person-ui {
+            display: flex; align-items: center; justify-content: space-between;
+            background: #fff2f2; padding: 10px 15px; border-radius: 20px; border: 2px solid #ffccd2;
+        }
+
+        .btn-circle {
+            width: 40px; height: 40px; border-radius: 50%; border: none;
+            background: var(--primary); color: white; font-size: 1.4rem; cursor: pointer; transition: 0.2s;
+        }
+        .btn-circle:hover { transform: scale(1.1); filter: brightness(1.1); }
+
+        #personNum { font-size: 2rem; font-weight: 900; color: var(--text); }
+
+        .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+        .tab-btn { 
+            padding: 10px; border: 2px solid #f1f2f6; border-radius: 12px; 
+            background: #f1f2f6; cursor: pointer; font-size: 0.75rem; font-weight: 700; color: #747d8c;
+        }
+        .tab-btn.active { background: var(--secondary); color: white; border-color: var(--secondary); }
+
+        select { 
+            width: 100%; padding: 12px; border-radius: 15px; border: 3px solid #ff7f50; 
+            font-size: 0.95rem; font-weight: 600; outline: none; background: white; cursor: pointer;
+        }
+
+        .main-view { width: 65%; display: flex; flex-direction: column; background: #fff; overflow-y: auto; }
+
+        .welcome-screen {
+            padding: 40px; text-align: center; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .welcome-screen img { width: 70%; border-radius: 20px; margin-bottom: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+
+        #dishImage { width: 100%; height: 280px; object-fit: cover; display: none; }
+        .recipe-details { padding: 25px 35px; display: none; }
+
+        .ing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 15px 0; }
+        .ing-item { 
+            display: flex; justify-content: space-between; padding: 10px 12px; 
+            background: #fff9f0; border-radius: 10px; border-left: 4px solid var(--accent); font-size: 0.9rem;
+        }
+        .ing-val { font-weight: 800; color: var(--primary); }
+
+        .instruction-box {
+            background: #f8f9fa; padding: 18px; border-radius: 18px; border-top: 5px solid var(--secondary); margin-top: 10px;
+        }
+        .instruction-box h3 { color: var(--secondary); margin-bottom: 8px; font-size: 1.1rem; }
+        .instruction-text { line-height: 1.5; color: #4b4b4b; white-space: pre-line; font-size: 0.95rem; }
+
+        @media (max-width: 950px) {
+            .app-window { flex-direction: column; height: auto; }
+            .sidebar, .main-view { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-window">
+    <div class="sidebar">
+        <h1>Эконом-Повар</h1>
+        <div class="control-group">
+            <label>Количество голодных ртов</label>
+            <div class="person-ui">
+                <button class="btn-circle" onclick="updateP(-1)">−</button>
+                <span id="personNum">5</span>
+                <button class="btn-circle" onclick="updateP(1)">+</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Что будем готовить?</label>
+            <div class="tabs">
+                <button class="tab-btn active" onclick="changeTab('breakfast', this)">Завтрак</button>
+                <button class="tab-btn" onclick="changeTab('lunch', this)">Обед</button>
+                <button class="tab-btn" onclick="changeTab('dinner', this)">Ужин</button>
+                <button class="tab-btn" onclick="changeTab('dessert', this)">Десерт</button>
+            </div>
+            <select id="dishSelect" onchange="showRecipe()">
+                <option value="" disabled selected>🔍 Выберите шедевр</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="main-view">
+        <div id="startPage" class="welcome-screen">
+            <img src="https://st3.depositphotos.com/1001814/18503/i/450/depositphotos_185030796-stock-photo-large-family-prepares-something-of.jpg" alt="Кухня">
+            <h2>Приятного аппетита!</h2>
+            <p style="color: #666; margin-top: 10px;">Выберите категорию и блюдо, чтобы увидеть полный рецепт с расчетом продуктов.</p>
+        </div>
+        <img id="dishImage" src="" alt="Блюдо">
+        <div id="recipeContent" class="recipe-details">
+            <h2 id="dishTitle" style="color: var(--primary); font-size: 1.8rem; margin-bottom: 15px;"></h2>
+            <div class="ing-grid" id="ingList"></div>
+            <div class="instruction-box">
+                <h3>👨‍🍳 Инструкция по приготовлению:</h3>
+                <p class="instruction-text" id="instructions"></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let pCount = 5;
+    let cat = 'breakfast';
+
+    const recipes = {
+        breakfast: [
+            { name: "Сырники классические", img: "сырники.jpg", ings: [{n:"Творог", v:80, u:"г"}, {n:"Яйцо", v:0.2, u:"шт"}, {n:"Мука", v:20, u:"г"}, {n:"Сахар", v:10, u:"г"}, {n:"Соль", v:1, u:"щеп."}], steps: "1. Тщательно разотрите творог с сахаром, солью и яйцом.\n2. Добавьте муку и перемешайте до однородности.\n3. Сформируйте небольшие шайбочки, обваляйте в муке.\n4. Обжарьте на масле по 3-5 минут с каждой стороны до золотистого цвета." },
+            { name: "Овсянка с яблоком", img: "овсянка.jpg", ings: [{n:"Хлопья", v:40, u:"г"}, {n:"Молоко", v:120, u:"мл"}, {n:"Яблоко", v:0.3, u:"шт"}, {n:"Сахар", v:5, u:"г"}, {n:"Соль", v:1, u:"щеп."}], steps: "1. Вскипятите молоко с солью и сахаром.\n2. Всыпьте хлопья, варите на медленном огне до густоты.\n3. Добавьте нарезанное яблоко и кусочек сливочного масла (по желанию)." },
+            { name: "Гренки в яйце", img: "гренки.jpeg", ings: [{n:"Хлеб", v:2, u:"ломтика"}, {n:"Яйцо", v:0.5, u:"шт"}, {n:"Молоко", v:30, u:"мл"}, {n:"Сахар", v:5, u:"г"}], steps: "1. Взбейте яйцо с молоком и сахаром.\n2. Пропитайте ломтики хлеба смесью с обеих сторон.\n3. Обжарьте на сковороде с маслом до румяной корочки." },
+            { name: "Пышный омлет", img: "омлет.jpg", ings: [{n:"Яйцо", v:2, u:"шт"}, {n:"Молоко", v:100, u:"мл"}, {n:"Соль", v:1, u:"щеп."}, {n:"Масло", v:5, u:"г"}], steps: "1. Смешайте яйца с молоком и солью (не взбивайте сильно).\n2. Вылейте на смазанную маслом сковороду.\n3. Накройте крышкой и готовьте на медленном огне 7-10 минут." },
+            { name: "Яичный конвертик", img: "конвертик.jpeg", ings: [{n:"Яйцо", v:1, u:"шт"}, {n:"Сыр", v:15, u:"г"}, {n:"Хлеб", v:1, u:"ломтик"}, {n:"Соль", v:1, u:"щеп."}], steps: "1. Взбейте яйцо с солью, вылейте на сковороду.\n2. Сверху положите ломтик хлеба. Когда яйцо схватится, переверните.\n3. Положите сыр на яйцо и заверните края яичного блина на хлеб." },
+            { name: "Горячие бутерброды", img: "бутерброды.jpg", ings: [{n:"Батон", v:2, u:"куска"}, {n:"Сыр", v:15, u:"г"}, {n:"Колбаса", v:20, u:"г"}, {n:"Майонез", v:5, u:"г"}], steps: "1. Смажьте хлеб майонезом, положите колбасу и тертый сыр.\n2. Запекайте в духовке (180°C) или микроволновке 3-5 минут." },
+            { name: "Оладьи на кефире", img: "оладьи.jpg", ings: [{n:"Кефир", v:100, u:"мл"}, {n:"Мука", v:70, u:"г"}, {n:"Сода", v:1, u:"щеп."}, {n:"Сахар", v:10, u:"г"}], steps: "1. В теплый кефир добавьте соду, сахар и щепотку соли.\n2. Постепенно всыпьте муку, перемешайте.\n3. Жарьте оладьи на разогретой сковороде с маслом." },
+            { name: "Творожная намазка", img: "намазка.jpg", ings: [{n:"Творог", v:50, u:"г"}, {n:"Зелень", v:5, u:"г"}, {n:"Сметана", v:15, u:"г"}, {n:"Соль", v:1, u:"щеп."}], steps: "1. Смешайте творог со сметаной до пастообразного состояния.\n2. Добавьте мелко рубленную зелень и соль.\n3. Намажьте на подсушенный хлеб." },
+            { name: "Молочный рис", img: "рис1.jpg", ings: [{n:"Рис", v:40, u:"г"}, {n:"Молоко", v:150, u:"мл"}, {n:"Сахар", v:10, u:"г"}, {n:"Соль", v:1, u:"щеп."}], steps: "1. Промойте рис, варите в воде 10 мин. Слейте воду.\n2. Добавьте горячее молоко, сахар, соль.\n3. Варите до мягкости на слабом огне." }
+        ],
+        lunch: [
+            { name: "Борщ Домашний", img: "борщ.jpg", ings: [{n:"Мясо", v:70, u:"г"}, {n:"Свекла", v:50, u:"г"}, {n:"Капуста", v:40, u:"г"}, {n:"Картофель", v:60, u:"г"}, {n:"Соль/Перец", v:1, u:"по вкусу"}], steps: "1. Сварите бульон из мяса (1.5 часа).\n2. Добавьте картофель и капусту.\n3. Свеклу натрите, потушите на сковороде с ложкой уксуса (чтобы цвет не ушел) и добавьте в суп за 10 мин до конца." },
+            { name: "Чечевичный суп", img: "чечевичный.jpg", ings: [{n:"Чечевица", v:50, u:"г"}, {n:"Картофель", v:50, u:"г"}, {n:"Морковь", v:20, u:"г"}, {n:"Соль", v:1, u:"щеп."}], steps: "1. Варите чечевицу с картофелем 20-25 минут.\n2. Добавьте зажарку из моркови.\n3. Пюрируйте блендером и подавайте с сухариками." },
+            { name: "Макароны по-флотски", img: "макароны.jpg", ings: [{n:"Макароны", v:80, u:"г"}, {n:"Фарш", v:70, u:"г"}, {n:"Лук", v:20, u:"г"}, {n:"Соль", v:2, u:"г"}], steps: "1. Сварите макароны.\n2. Обжарьте фарш с мелко нарезанным луком, посолите.\n3. Смешайте всё в одной сковороде и прогрейте 2 минуты." },
+            { name: "Суп с клецками", img: "клецки.jpg", ings: [{n:"Картофель", v:100, u:"г"}, {n:"Мука", v:30, u:"г"}, {n:"Яйцо", v:0.2, u:"шт"}, {n:"Соль", v:2, u:"г"}], steps: "1. Сварите картофель в бульоне.\n2. Для клецек: смешайте муку, яйцо и щепотку соли.\n3. Чайной ложкой опускайте кусочки теста в кипящий суп, варите 5 минут." },
+            { name: "Куриная печень с луком", img: "печень.jpg", ings: [{n:"Печень", v:150, u:"г"}, {n:"Лук", v:40, u:"г"}, {n:"Мука", v:10, u:"г"}, {n:"Соль", v:1, u:"щеп."}], steps: "1. Промойте печень, обваляйте в муке.\n2. Обжарьте лук до золотистости.\n3. Добавьте печень, посолите и жарьте по 4-5 минут с каждой стороны." },
+            { name: "Рис с овощами", img: "рис с овощами.jpeg", ings: [{n:"Рис", v:60, u:"г"}, {n:"Овощи замор.", v:100, u:"г"}, {n:"Масло", v:10, u:"мл"}, {n:"Соль", v:2, u:"г"}], steps: "1. Сварите рис до готовности.\n2. Овощи обжарьте на сковороде с маслом 7 минут.\n3. Соедините рис с овощами, посолите." },
+            { name: "Грибной суп", img: "грибы.jpg", ings: [{n:"Грибы", v:50, u:"г"}, {n:"Перловка", v:30, u:"г"}, {n:"Картофель", v:50, u:"г"}, {n:"Соль", v:2, u:"г"}], steps: "1. Варите заранее замоченную перловку 40 минут.\n2. Добавьте картофель и обжаренные грибы.\n3. Посолите и варите до мягкости." },
+            { name: "Гороховая каша", img: "гороховая.jpg", ings: [{n:"Горох", v:80, u:"г"}, {n:"Лук", v:30, u:"г"}, {n:"Соль", v:2, u:"г"}, {n:"Масло", v:10, u:"г"}], steps: "1. Замочите горох, варите 1-1.5 часа до состояния пюре.\n2. Посолите в самом конце.\n3. Подавайте с жареным на масле луком." },
+            { name: "Тефтели в томате", img: "тефтели.jpg", ings: [{n:"Фарш", v:80, u:"г"}, {n:"Рис", v:20, u:"г"}, {n:"Томат. паста", v:15, u:"г"}, {n:"Соль", v:1, u:"щеп."}], steps: "1. Смешайте фарш с полуотваренным рисом и солью.\n2. Скатайте шарики, обжарьте.\n3. Залейте смесью воды и томатной пасты, тушите 20 минут." }
+        ],
+        dinner: [
+            { name: "Гречка по-купечески", img: "гречка.jpg", ings: [{n:"Гречка", v:70, u:"г"}, {n:"Фарш", v:80, u:"г"}, {n:"Лук", v:20, u:"г"}, {n:"Соль", v:2, u:"г"}], steps: "1. Обжарьте фарш с луком и солью.\n2. Всыпьте сухую гречку, залейте водой (1:2).\n3. Томите под крышкой до полного впитывания воды." },
+            { name: "Картофельная запеканка", img: "запеканка.jpg", ings: [{n:"Картофель", v:150, u:"г"}, {n:"Фарш", v:70, u:"г"}, {n:"Сыр", v:20, u:"г"}, {n:"Соль", v:2, u:"г"}], steps: "1. Сделайте пюре из отварного картофеля.\n2. В форму выложите слой пюре, затем жареный фарш, сверху снова пюре.\n3. Посыпьте сыром и запекайте 15-20 минут." },
+            { name: "Курица с картошкой", img: "курица.jpg", ings: [{n:"Курица", v:150, u:"г"}, {n:"Картофель", v:150, u:"г"}, {n:"Соль/Специи", v:1, u:"по вкусу"}], steps: "1. Нарежьте курицу и картофель, смешайте с солью и маслом.\n2. Выложите в форму или рукав для запекания.\n3. Запекайте 45-50 минут при 190°C." },
+            { name: "Жареная капуста с яйцом", img: "капуста.jpg", ings: [{n:"Капуста", v:200, u:"г"}, {n:"Яйцо", v:1, u:"шт"}, {n:"Соль", v:2, u:"г"}, {n:"Масло", v:10, u:"мл"}], steps: "1. Нашинкуйте капусту, обжаривайте до мягкости.\n2. Посолите, добавьте специи.\n3. Залейте взбитым яйцом и жарьте еще 2-3 минуты." },
+            { name: "Простой плов", img: "плов.jpg", ings: [{n:"Рис", v:70, u:"г"}, {n:"Курица", v:100, u:"г"}, {n:"Морковь/Лук", v:30, u:"г"}, {n:"Соль", v:2, u:"г"}], steps: "1. Обжарьте курицу с луком и морковью.\n2. Всыпьте рис, добавьте воду (уровень на 2 см выше риса).\n3. Варите под крышкой на малом огне 20 минут." },
+            { name: "Макароны с сыром", img: "макароны.jpg", ings: [{n:"Макароны", v:100, u:"г"}, {n:"Сыр", v:30, u:"г"}, {n:"Масло сл.", v:10, u:"г"}, {n:"Соль", v:2, u:"г"}], steps: "1. Отварите макароны в соленой воде.\n2. Слейте воду, добавьте масло и тертый сыр.\n3. Перемешайте, пока сыр не расплавится." },
+            { name: "Запеченный картофель", img: "картофель.jpg", ings: [{n:"Картофель", v:200, u:"г"}, {n:"Чеснок", v:1, u:"зуб."}, {n:"Масло", v:15, u:"мл"}, {n:"Соль", v:2, u:"г"}], steps: "1. Нарежьте картофель дольками.\n2. Смешайте с солью, маслом и рубленным чесноком.\n3. Запекайте на противне 30-35 минут." },
+            { name: "Рагу из картофеля", img: "рагу.jpg", ings: [{n:"Картофель", v:200, u:"г"}, {n:"Мясо", v:50, u:"г"}, {n:"Лук", v:20, u:"г"}, {n:"Соль", v:2, u:"г"}], steps: "1. Обжарьте мясо с луком.\n2. Добавьте картофель кубиками и немного воды.\n3. Тушите на малом огне 25 минут под крышкой." },
+            { name: "Рыба в муке", img: "рыба.jpg", ings: [{n:"Рыба (филе)", v:150, u:"г"}, {n:"Мука", v:20, u:"г"}, {n:"Соль", v:1, u:"щеп."}], steps: "1. Посолите рыбу, обваляйте в муке.\n2. Обжарьте на сковороде с маслом до готовности (около 5-7 мин с каждой стороны)." }
+        ],
+        dessert: [
+            { name: "Блины классические", img: "блины.jpg", ings: [{n:"Мука", v:50, u:"г"}, {n:"Молоко", v:120, u:"мл"}, {n:"Сахар", v:15, u:"г"}, {n:"Соль", v:1, u:"щеп."}, {n:"Яйцо", v:0.2, u:"шт"}], steps: "1. Смешайте яйцо, сахар и соль.\n2. Влейте молоко, постепенно всыпьте муку, взбивая венчиком.\n3. Жарьте тонкие блины на смазанной маслом сковороде." },
+            { name: "Печеное яблоко", img: "яблоко.jpg", ings: [{n:"Яблоко", v:1, u:"шт"}, {n:"Сахар/Мед", v:10, u:"г"}, {n:"Корица", v:1, u:"щеп."}], steps: "1. Вырежьте сердцевину у яблока.\n2. В углубление насыпьте сахар или мед.\n3. Запекайте 15-20 минут при 180°C." },
+            { name: "Шарлотка быстрая", img: "шарлотка.jpg", ings: [{n:"Яблоко", v:0.5, u:"шт"}, {n:"Мука", v:40, u:"г"}, {n:"Яйцо", v:0.5, u:"шт"}, {n:"Сахар", v:20, u:"г"}], steps: "1. Взбейте яйцо с сахаром.\n2. Добавьте муку, перемешайте.\n3. Залейте тестом нарезанные яблоки и выпекайте 25-30 минут." },
+            { name: "Банан с шоколадом", img: "банан.jpg", ings: [{n:"Банан", v:1, u:"шт"}, {n:"Шоколад", v:15, u:"г"}], steps: "1. Сделайте разрез вдоль банана.\n2. Вложите кусочки шоколада.\n3. Запеките в фольге 10 минут или прогрейте в СВЧ 2 минуты." },
+            { name: "Творожный десерт", img: "десерт.jpg", ings: [{n:"Творог", v:100, u:"г"}, {n:"Сметана", v:20, u:"г"}, {n:"Сахар", v:15, u:"г"}], steps: "1. Творог протрите через сито или взбейте блендером со сметаной и сахаром.\n2. Добавьте фрукты или ягоды по желанию." },
+            { name: "Овсяное печенье", img: "печенье.jpg", ings: [{n:"Хлопья", v:50, u:"г"}, {n:"Банан", v:0.5, u:"шт"}, {n:"Сахар", v:5, u:"г"}], steps: "1. Разомните вилкой банан, смешайте с хлопьями и сахаром.\n2. Сформируйте печеньки.\n3. Выпекайте 15 минут при 180°C." },
+            { name: "Ягодный кисель", img: "кисель.jpg", ings: [{n:"Ягоды", v:50, u:"г"}, {n:"Крахмал", v:10, u:"г"}, {n:"Сахар", v:20, u:"г"}], steps: "1. Сварите ягоды в воде с сахаром.\n2. Крахмал разведите в холодной воде (50 мл).\n3. Тонкой струйкой влейте в кипящий компот, помешивая, и выключите." },
+            { name: "Кекс в кружке", img: "кекс.jpeg", ings: [{n:"Мука", v:30, u:"г"}, {n:"Какао", v:10, u:"г"}, {n:"Яйцо", v:0.5, u:"шт"}, {n:"Сахар", v:15, u:"г"}, {n:"Молоко", v:20, u:"мл"}], steps: "1. Смешайте все ингредиенты прямо в кружке.\n2. Поставьте в микроволновку на максимальную мощность на 2-3 минуты." },
+            { name: "Фруктовый салат", img: "салат.jpg", ings: [{n:"Яблоко", v:0.5, u:"шт"}, {n:"Банан", v:0.5, u:"шт"}, {n:"Йогурт", v:40, u:"г"}, {n:"Сахар", v:5, u:"г"}], steps: "1. Нарежьте фрукты кубиками.\n2. Посыпьте сахаром и залейте йогуртом.\n3. Подавайте сразу." }
+        ]
+    };
+
+    function updateP(val) {
+        pCount += val;
+        if(pCount < 1) pCount = 1;
+        document.getElementById('personNum').innerText = pCount;
+        if(document.getElementById('dishSelect').value !== "") showRecipe();
+    }
+
+    function changeTab(newCat, btn) {
+        cat = newCat;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const sel = document.getElementById('dishSelect');
+        sel.innerHTML = '<option value="" disabled selected>🔍 Выберите шедевр</option>';
+        if (recipes[cat]) {
+            recipes[cat].forEach((item, i) => {
+                sel.innerHTML += `<option value="${i}">${item.name}</option>`;
+            });
+        }
+    }
+
+    function showRecipe() {
+        const idx = document.getElementById('dishSelect').value;
+        const data = recipes[cat][idx];
+        if(!data) return;
+
+        document.getElementById('startPage').style.display = 'none';
+        document.getElementById('dishImage').style.display = 'block';
+        document.getElementById('recipeContent').style.display = 'block';
+        
+        document.getElementById('dishTitle').innerText = data.name;
+        document.getElementById('dishImage').src = data.img;
+        document.getElementById('instructions').innerText = data.steps;
+
+        let html = '';
+        data.ings.forEach(ing => {
+            let total = (ing.v * pCount);
+            // Округление: для штук вверх, для граммов до целого
+            total = ing.u === "шт" ? Math.ceil(total * 10) / 10 : Math.round(total);
+            html += `<div class="ing-item"><span>${ing.n}</span><span class="ing-val">${total} ${ing.u}</span></div>`;
+        });
+        document.getElementById('ingList').innerHTML = html;
+    }
+
+    window.onload = () => {
+        changeTab('breakfast', document.querySelector('.tab-btn.active'));
+    };
+</script>
+
+</body>
+</html>
